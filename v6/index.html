@@ -540,7 +540,7 @@ section{margin:36px 0}
     <strong>Choose photo</strong><span>Or drag and drop a leaf image here</span><input id="fileInput" type="file" accept="image/*" aria-label="Choose a plant leaf photo"></div>
    <div class="result" id="result" aria-live="polite"><img id="preview" alt="Uploaded plant leaf">
     <div class="prediction"><h2 id="prediction">Prediction unavailable</h2><span class="confidence" id="confidence"></span></div>
-    <p class="scoreNote">The model score is not a probability of being correct.</p>
+    <p class="scoreNote">No confidence percentage is shown because the model has not been calibrated against validation data.</p>
     <p class="unavailable" id="modelStatus" role="status" hidden>That image could not be read. Try a JPG or PNG leaf photo.</p></div>
   </section>
  </div>
@@ -1026,8 +1026,11 @@ async function loadImage(file) {
       throw new Error("The model did not return a valid prediction.");
     }
     prediction.textContent = output.className;
-    confidence.textContent = "Model score " + (output.confidence * 100).toFixed(1) + "%";
-    predictionAnnouncement.textContent = "Prediction: " + output.className + ". Model score " + (output.confidence * 100).toFixed(1) + " percent; not a probability.";
+    /* The embedded head has no validation-fitted calibration. Do not expose
+       its softmax maximum as a confidence percentage: it can saturate and is
+       not a probability of correctness. Keep the raw value internal only. */
+    confidence.textContent = "Confidence percentage unavailable (not calibrated).";
+    predictionAnnouncement.textContent = "Prediction: " + output.className + ". No calibrated confidence percentage is available.";
     schedulePredictionLeaf(output.className);
   } catch (error) {
     prediction.textContent = "Prediction unavailable";
